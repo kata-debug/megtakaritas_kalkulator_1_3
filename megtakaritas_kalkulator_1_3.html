@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="hu">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Megtakarítás Erózió Kalkulátor | Modul 1.3</title>
+    <style>
+        /* TBP Brand Colors */
+        :root {
+            --bg-dark: #5D5A66;
+            --bg-card: #6B6875;
+            --bg-darker: #4A4753;
+            --accent-orange: #E8663D;
+            --accent-coral: #F26B4E;
+            --accent-pink: #C9A9B8;
+            --accent-lilac: #B8A5C7;
+            --text-white: #FFFFFF;
+            --text-light: #E5E5E5;
+            --text-muted: #A8A5B0;
+            --success-green: #4CAF50;
+            --warning-red: #E74C3C;
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background-color: var(--bg-dark);
+            color: var(--text-white);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 700px;
+            margin: 0 auto;
+        }
+
+        /* Header */
+        .header {
+            background: linear-gradient(135deg, var(--accent-lilac) 0%, var(--accent-pink) 100%);
+            padding: 15px 25px;
+            margin-bottom: 30px;
+            position: relative;
+        }
+
+        .header-brand {
+            font-size: 11px;
+            font-style: italic;
+            color: var(--bg-dark);
+            opacity: 0.8;
+        }
+
+        .header-title {
+            font-size: 16px;
+            font-weight: bold;
+            color: var(--bg-dark);
+            margin-top: 3px;
+        }
+
+        .header-module {
+            position: absolute;
+            right: 25px;
+            top: 50%;
+            transform: translateY(-50%);
+            font-size: 12px;
+            color: var(--bg-dark);
+            opacity: 0.7;
+        }
+
+        /* Main Title */
+        .main-title {
+            text-align: center;
+            margin-bottom: 10px;
+        }
+
+        .main-title h1 {
+            font-size: 28px;
+            font-weight: bold;
+            color: var(--text-white);
+            margin-bottom: 5px;
+        }
+
+        .main-title .subtitle {
+            font-size: 16px;
+            color: var(--accent-pink);
+        }
+
+        /* Info box */
+        .info-box {
+            background-color: var(--bg-card);
+            padding: 20px;
+            margin: 25px 0;
+            border-left: 4px solid var(--accent-orange);
+        }
+
+        .info-box h3 {
+            color: var(--accent-orange);
+            font-size: 14px;
+            margin-bottom: 10px;
+        }
+
+        .info-box p {
+            color: var(--text-light);
+            font-size: 13px;
+            line-height: 1.6;
+        }
+
+        /* Calculator Section */
+        .calculator {
+            background-color: var(--bg-card);
+            padding: 30px;
+            margin: 25px 0;
+        }
+
+        .input-group {
+            margin-bottom: 25px;
+        }
+
+        .input-group label {
+            display: block;
+            font-size: 14px;
+            color: var(--text-light);
+            margin-bottom: 10px;
+        }
+
+        .input-group label span {
+            color: var(--text-muted);
+            font-size: 12px;
+        }
+
+        .input-wrapper {
+            display: flex;
+            align-items: center;
+            background-color: var(--bg-darker);
+            padding: 5px;
+        }
+
+        .input-wrapper input {
+            flex: 1;
+            background: transparent;
+            border: none;
+            color: var(--text-white);
+            font-size: 24px;
+            font-weight: bold;
+            padding: 10px 15px;
+            outline: none;
+            text-align: right;
+        }
+
+        .input-wrapper input::placeholder {
+            color: var(--text-muted);
+            font-size: 18px;
+        }
+
+        .input-wrapper .currency {
+            color: var(--text-muted);
+            font-size: 18px;
+            padding-right: 15px;
+        }
+
+        /* Year selector */
+        .year-row {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .year-select {
+            flex: 1;
+        }
+
+        .year-select label {
+            display: block;
+            font-size: 13px;
+            color: var(--text-light);
+            margin-bottom: 8px;
+        }
+
+        .year-select select {
+            width: 100%;
+            background-color: var(--bg-darker);
+            border: none;
+            color: var(--text-white);
+            font-size: 16px;
+            padding: 12px 15px;
+            outline: none;
+            cursor: pointer;
+        }
+
+        /* Results Section */
+        .results {
+            margin-top: 30px;
+            display: none;
+        }
+
+        .results.visible {
+            display: block;
+        }
+
+        .results-title {
+            font-size: 16px;
+            color: var(--accent-pink);
+            margin-bottom: 20px;
+            text-align: center;
+        }
+
+        .result-comparison {
+            display: flex;
+            gap: 15px;
+            margin-bottom: 25px;
+        }
+
+        .result-box {
+            flex: 1;
+            padding: 20px;
+            text-align: center;
+        }
+
+        .result-box.original {
+            background-color: var(--success-green);
+        }
+
+        .result-box.current {
+            background-color: var(--warning-red);
+        }
+
+        .result-box .year-label {
+            font-size: 12px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .result-box .amount {
+            font-size: 24px;
+            font-weight: bold;
+            margin-bottom: 5px;
+        }
+
+        .result-box .description {
+            font-size: 11px;
+            opacity: 0.8;
+        }
+
+        .arrow-between {
+            display: flex;
+            align-items: center;
+            color: var(--accent-orange);
+            font-size: 28px;
+        }
+
+        /* Loss Summary */
+        .loss-summary {
+            background-color: var(--warning-red);
+            padding: 20px;
+            text-align: center;
+            margin-bottom: 20px;
+        }
+
+        .loss-summary .loss-label {
+            font-size: 13px;
+            opacity: 0.9;
+            margin-bottom: 5px;
+        }
+
+        .loss-summary .loss-amount {
+            font-size: 32px;
+            font-weight: bold;
+        }
+
+        .loss-summary .loss-percent {
+            font-size: 18px;
+            margin-top: 5px;
+        }
+
+        /* Inflation breakdown */
+        .inflation-breakdown {
+            background-color: var(--bg-darker);
+            padding: 20px;
+            margin-top: 20px;
+        }
+
+        .inflation-breakdown h4 {
+            font-size: 14px;
+            color: var(--accent-orange);
+            margin-bottom: 15px;
+        }
+
+        .inflation-year {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid var(--bg-card);
+            font-size: 13px;
+        }
+
+        .inflation-year:last-child {
+            border-bottom: none;
+        }
+
+        .inflation-year .year {
+            color: var(--text-light);
+        }
+
+        .inflation-year .rate {
+            color: var(--accent-coral);
+            font-weight: bold;
+        }
+
+        .cumulative-row {
+            margin-top: 10px;
+            padding-top: 10px;
+            border-top: 2px solid var(--accent-orange);
+            font-weight: bold;
+        }
+
+        .cumulative-row .year {
+            color: var(--accent-orange);
+        }
+
+        /* Visual Bar */
+        .visual-bar {
+            margin: 25px 0;
+        }
+
+        .visual-bar-label {
+            font-size: 12px;
+            color: var(--text-muted);
+            margin-bottom: 8px;
+        }
+
+        .bar-container {
+            height: 40px;
+            display: flex;
+            overflow: hidden;
+        }
+
+        .bar-remaining {
+            background-color: var(--success-green);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        .bar-lost {
+            background-color: var(--warning-red);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 13px;
+            font-weight: bold;
+            transition: width 0.5s ease;
+        }
+
+        /* Message */
+        .message-box {
+            background-color: var(--bg-darker);
+            padding: 20px;
+            margin-top: 25px;
+            border-left: 4px solid var(--accent-pink);
+        }
+
+        .message-box p {
+            font-size: 14px;
+            color: var(--text-light);
+            line-height: 1.6;
+            font-style: italic;
+        }
+
+        .message-box .highlight {
+            color: var(--accent-orange);
+            font-weight: bold;
+            font-style: normal;
+        }
+
+        /* Footer */
+        .footer {
+            text-align: center;
+            margin-top: 30px;
+            padding-top: 20px;
+            border-top: 1px solid var(--bg-card);
+        }
+
+        .footer p {
+            font-size: 12px;
+            color: var(--text-muted);
+        }
+
+        .footer .author {
+            color: var(--accent-pink);
+            margin-top: 5px;
+        }
+
+        /* Responsive */
+        @media (max-width: 600px) {
+            .result-comparison {
+                flex-direction: column;
+            }
+
+            .arrow-between {
+                justify-content: center;
+                transform: rotate(90deg);
+                padding: 10px 0;
+            }
+
+            .year-row {
+                flex-direction: column;
+            }
+
+            .main-title h1 {
+                font-size: 22px;
+            }
+
+            .result-box .amount {
+                font-size: 20px;
+            }
+
+            .loss-summary .loss-amount {
+                font-size: 26px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header -->
+        <div class="header">
+            <div class="header-brand">Lifestyle Hub</div>
+            <div class="header-title">THE BITCOINER'S PRETTIES</div>
+            <div class="header-module">Modul 1.3</div>
+        </div>
+
+        <!-- Main Title -->
+        <div class="main-title">
+            <h1>MEGTAKARÍTÁS ERÓZIÓ KALKULÁTOR</h1>
+            <div class="subtitle">Mennyit vesztettél az inflációval?</div>
+        </div>
+
+        <!-- Info Box -->
+        <div class="info-box">
+            <h3>📉 A láthatatlan veszteség</h3>
+            <p>
+                A bankban „biztonságban" lévő pénzed évről évre kevesebbet ér. 
+                Nem látod, nem érzed azonnal – de az infláció folyamatosan dolgozik ellened.
+                Ez a kalkulátor megmutatja, mennyit vesztettél valójában.
+            </p>
+        </div>
+
+        <!-- Calculator -->
+        <div class="calculator">
+            <div class="input-group">
+                <label>
+                    Mennyit tettél félre?
+                    <span>(a megtakarítás összege)</span>
+                </label>
+                <div class="input-wrapper">
+                    <input type="number" id="savings" placeholder="pl. 1 000 000" oninput="calculate()">
+                    <span class="currency">Ft</span>
+                </div>
+            </div>
+
+            <div class="year-row">
+                <div class="year-select">
+                    <label>Melyik évben?</label>
+                    <select id="startYear" onchange="calculate()">
+                        <option value="2020">2020</option>
+                        <option value="2021">2021</option>
+                        <option value="2022">2022</option>
+                        <option value="2023">2023</option>
+                        <option value="2024">2024</option>
+                    </select>
+                </div>
+                <div class="year-select">
+                    <label>Számítás eddig:</label>
+                    <select id="endYear" onchange="calculate()">
+                        <option value="2025" selected>2025</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Results -->
+            <div class="results" id="results">
+                <div class="results-title">AZ EREDMÉNY</div>
+
+                <div class="result-comparison">
+                    <div class="result-box original">
+                        <div class="year-label" id="originalYearLabel">2020-ban</div>
+                        <div class="amount" id="originalAmount">1 000 000 Ft</div>
+                        <div class="description">"Biztos helyen van"</div>
+                    </div>
+                    <div class="arrow-between">→</div>
+                    <div class="result-box current">
+                        <div class="year-label">2025 vásárlóerő</div>
+                        <div class="amount" id="currentValue">~650 000 Ft</div>
+                        <div class="description">Ennyit ér ma valójában</div>
+                    </div>
+                </div>
+
+                <div class="loss-summary">
+                    <div class="loss-label">VESZTESÉG</div>
+                    <div class="loss-amount" id="lossAmount">-350 000 Ft</div>
+                    <div class="loss-percent" id="lossPercent">-35% vásárlóerő</div>
+                </div>
+
+                <div class="visual-bar">
+                    <div class="visual-bar-label">A pénzed vásárlóereje:</div>
+                    <div class="bar-container">
+                        <div class="bar-remaining" id="barRemaining" style="width: 65%;">Megmaradt</div>
+                        <div class="bar-lost" id="barLost" style="width: 35%;">Elveszett</div>
+                    </div>
+                </div>
+
+                <div class="inflation-breakdown" id="inflationBreakdown">
+                    <h4>📊 Infláció évről évre (Magyarország)</h4>
+                    <div id="yearlyInflation"></div>
+                </div>
+
+                <div class="message-box">
+                    <p>
+                        Nem nyúltál hozzá. Nem költötted el. Egyszerűen csak „ott volt" – és mégis 
+                        <span class="highlight" id="lossHighlight">350 000 forintot</span> vesztettél.
+                        <br><br>
+                        Ez nem a te hibád. <span class="highlight">A rendszer így működik.</span>
+                    </p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>Miért nem a tied a pénzed? – Bitcoin Nőknek kurzus</p>
+            <p class="author">dr. Stier Kata – Bitcoin-oktató</p>
+        </div>
+    </div>
+
+    <script>
+        // Hungarian inflation rates by year (official KSH data approximations)
+        const inflationRates = {
+            2020: 3.3,
+            2021: 5.1,
+            2022: 14.6,
+            2023: 17.6,
+            2024: 4.5,
+            2025: 4.4 // estimate
+        };
+
+        function calculate() {
+            const savingsInput = document.getElementById('savings');
+            const startYearSelect = document.getElementById('startYear');
+            const resultsDiv = document.getElementById('results');
+
+            const savings = parseFloat(savingsInput.value);
+            const startYear = parseInt(startYearSelect.value);
+            const endYear = 2025;
+
+            if (!savings || savings <= 0) {
+                resultsDiv.classList.remove('visible');
+                return;
+            }
+
+            // Calculate cumulative inflation
+            let cumulativeMultiplier = 1;
+            let yearlyBreakdown = [];
+
+            for (let year = startYear + 1; year <= endYear; year++) {
+                const rate = inflationRates[year] || 0;
+                cumulativeMultiplier *= (1 + rate / 100);
+                yearlyBreakdown.push({ year, rate });
+            }
+
+            // Calculate values
+            const currentPurchasingPower = savings / cumulativeMultiplier;
+            const loss = savings - currentPurchasingPower;
+            const lossPercent = ((1 - 1/cumulativeMultiplier) * 100);
+            const remainingPercent = 100 - lossPercent;
+
+            // Update display
+            document.getElementById('originalYearLabel').textContent = `${startYear}-ban`;
+            document.getElementById('originalAmount').textContent = formatNumber(savings) + ' Ft';
+            document.getElementById('currentValue').textContent = '~' + formatNumber(Math.round(currentPurchasingPower)) + ' Ft';
+            document.getElementById('lossAmount').textContent = '-' + formatNumber(Math.round(loss)) + ' Ft';
+            document.getElementById('lossPercent').textContent = '-' + lossPercent.toFixed(1) + '% vásárlóerő';
+            document.getElementById('lossHighlight').textContent = formatNumber(Math.round(loss)) + ' forintot';
+
+            // Update visual bar
+            document.getElementById('barRemaining').style.width = remainingPercent + '%';
+            document.getElementById('barRemaining').textContent = Math.round(remainingPercent) + '%';
+            document.getElementById('barLost').style.width = lossPercent + '%';
+            document.getElementById('barLost').textContent = Math.round(lossPercent) + '%';
+
+            // Update inflation breakdown
+            let breakdownHTML = '';
+            yearlyBreakdown.forEach(item => {
+                breakdownHTML += `
+                    <div class="inflation-year">
+                        <span class="year">${item.year}</span>
+                        <span class="rate">+${item.rate.toFixed(1)}%</span>
+                    </div>
+                `;
+            });
+            breakdownHTML += `
+                <div class="inflation-year cumulative-row">
+                    <span class="year">Kumulatív (${startYear}→2025)</span>
+                    <span class="rate">+${((cumulativeMultiplier - 1) * 100).toFixed(1)}%</span>
+                </div>
+            `;
+            document.getElementById('yearlyInflation').innerHTML = breakdownHTML;
+
+            resultsDiv.classList.add('visible');
+        }
+
+        function formatNumber(num) {
+            return num.toString().replace(/\B(?=(\d{3})+(?!\d))/g, ' ');
+        }
+
+        // Initialize with default calculation
+        document.getElementById('savings').value = 1000000;
+        calculate();
+    </script>
+</body>
+</html>
